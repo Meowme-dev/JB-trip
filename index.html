@@ -670,7 +670,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <style>
   :root{
     --bg:#f7f4ef; --panel:#ffffff; --ink:#1f1d1a; --muted:#6f6a62; --line:#e7e1d8;
-    --cafe:#c2672f; --dinner:#7a3e9d; --spa:#2f8a7a; --stay:#2b5fb4;
+    --cafe:#c2672f; --dinner:#7a3e9d; --spa:#2f8a7a; --stay:#2b5fb4; --landmark:#d14b6b; --zone:#d99a00;
     --radius:14px;
   }
   *{box-sizing:border-box}
@@ -718,6 +718,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .pin span{transform:rotate(45deg);color:#fff;font-weight:700;font-size:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
   .pin.big{width:36px;height:36px}
   .pin.big span{font-size:15px}
+  .pin svg{transform:rotate(45deg);width:17px;height:17px;color:#fff}
+  .num svg{width:15px;height:15px;color:#fff}
+  .zone-label{background:rgba(255,255,255,.92);border:1px solid #f0d48a;color:#6b4c00;font-weight:700;font-size:12px;border-radius:8px;padding:3px 8px;box-shadow:none}
+  .zone-label::before{display:none}
   .leaflet-popup-content-wrapper{border-radius:12px}
   .leaflet-popup-content{margin:12px 14px;font-family:inherit}
   .pop h4{margin:0 0 3px;font-size:15px}
@@ -754,6 +758,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <button class="chip" data-f="cafe" aria-pressed="false"><span class="dot" style="background:var(--cafe)"></span>Cafés</button>
       <button class="chip" data-f="dinner" aria-pressed="false"><span class="dot" style="background:var(--dinner)"></span>Dinner</button>
       <button class="chip" data-f="base" aria-pressed="false"><span class="dot" style="background:var(--spa)"></span>Hotel &amp; spa</button>
+      <button class="chip" data-f="areas" aria-pressed="false"><span class="dot" style="background:var(--zone)"></span>Malls &amp; areas</button>
       <button class="chip" data-f="ig" aria-pressed="false">Has Instagram</button>
     </div>
     <div class="list" id="list"></div>
@@ -768,6 +773,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <span><i style="background:var(--spa)"></i>Spa</span>
       <span><i style="background:var(--cafe)"></i>Café</span>
       <span><i style="background:var(--dinner)"></i>Dinner spot</span>
+      <span><i style="background:var(--landmark)"></i>Mall (KSL, Mid Valley)</span>
+      <span><i style="background:rgba(217,154,0,.35);border:2px dashed var(--zone);box-sizing:border-box"></i>Highlighted area</span>
     </div>
   </main>
 </div>
@@ -789,6 +796,23 @@ const PLACES = [
     address:"08, Block A, Pusat Komersial Pelangi, Jln Sri Pelangi 4",
     hours:"Daily 10am–10pm · Booked Thu 24 Dec, 3pm",
     note:"The sister outlet nearby is called TangRetreat Wellness, so make sure you go to the Reserve." },
+
+  { id:"ksl", name:"KSL City Mall", type:"landmark", area:"Landmarks & areas",
+    lat:1.4858456, lng:103.762422, pid:"ChIJZ6EbFTBt2jERflX9tqaEOF0",
+    address:"33, Jalan Seladang, Taman Abad",
+    hours:"Daily 10am–10pm", note:"Big mall full of salons, massage places and food. Space Cafe is in the Holiday Villa next door." },
+  { id:"midvalley", name:"Mid Valley Southkey", type:"landmark", area:"Landmarks & areas",
+    lat:1.5013338, lng:103.7774187, pid:"ChIJtc_vgOFs2jERtTpxahI--kw",
+    address:"1, Persiaran Southkey 1, Southkey",
+    hours:"Daily 10am–10pm", note:"Large modern mall. Nasi Lemak Shop is on the lower ground floor, and B&B Bakery is a short drive away." },
+  { id:"mountaustin", name:"Mount Austin", type:"zone", area:"Landmarks & areas",
+    lat:1.546948, lng:103.7781335, radius:1200, pid:"ChIJEQ_Hbyps2jERT6_oEHYJ5-M",
+    address:"Taman Mount Austin, 81100 Johor Bahru",
+    hours:"Neighbourhood · shading is approximate", note:"Area to explore for cafés and food, north of the city centre." },
+  { id:"ecopalladium", name:"Eco Palladium", type:"zone", area:"Landmarks & areas",
+    lat:1.5881069, lng:103.7583871, radius:700, pid:"ChIJH5ur48dv2jER2R7ZhYPF5kM",
+    address:"Jalan Ekoflora 1, 81100 Johor Bahru",
+    hours:"Hub listed 9am–6pm (10am–6pm Sat & Sun); individual shops vary", note:"Lifestyle hub with container-style shops, eateries and boutiques. There's little shade, so go early or late." },
 
   { id:"starter", name:"The Starter Cafe", type:"cafe", area:"Taman Pelangi",
     lat:1.476511, lng:103.7701282, pid:"ChIJD7eZRmoT2jERZsT393xrCwg",
@@ -839,9 +863,18 @@ const PLACES = [
     ig:"https://www.instagram.com/share/_62y1kJ0d" }
 ];
 
-const AREA_ORDER = ["City Centre","Taman Pelangi","Taman Melodies","Southkey","Taman Molek","West JB"];
-const COLORS = { cafe:"var(--cafe)", dinner:"var(--dinner)", spa:"var(--spa)", stay:"var(--stay)" };
-const HEX = { cafe:"#c2672f", dinner:"#7a3e9d", spa:"#2f8a7a", stay:"#2b5fb4" };
+const AREA_ORDER = ["City Centre","Landmarks & areas","Taman Pelangi","Taman Melodies","Southkey","Taman Molek","West JB"];
+const COLORS = { cafe:"var(--cafe)", dinner:"var(--dinner)", spa:"var(--spa)", stay:"var(--stay)", landmark:"var(--landmark)", zone:"var(--zone)" };
+const HEX = { cafe:"#c2672f", dinner:"#7a3e9d", spa:"#2f8a7a", stay:"#2b5fb4", landmark:"#d14b6b", zone:"#d99a00" };
+const ICON_BAG  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
+const ICON_ZONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 3"><circle cx="12" cy="12" r="8"/></svg>';
+function matches(p, filter){
+  if (filter === "all") return true;
+  if (filter === "base") return p.type === "stay" || p.type === "spa";
+  if (filter === "areas") return p.type === "landmark" || p.type === "zone";
+  if (filter === "ig") return !!p.ig;
+  return p.type === filter;
+}
 const HOTEL = PLACES[0];
 
 const ICON_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
@@ -875,7 +908,8 @@ function linksHTML(p){
 // number the places in list order
 let n = 0;
 AREA_ORDER.forEach(area => PLACES.filter(p => p.area === area).forEach(p => {
-  p.num = (p.type === "stay") ? "H" : (p.type === "spa") ? "S" : String(++n);
+  p.num = (p.type === "stay") ? "H" : (p.type === "spa") ? "S" :
+          (p.type === "landmark") ? ICON_BAG : (p.type === "zone") ? ICON_ZONE : String(++n);
   p.dist = p.id === "hotel" ? 0 : km(HOTEL, p);
 }));
 
@@ -932,7 +966,21 @@ setTimeout(() => { if (!tilesOK) notice.hidden = false; }, 7000);
 
 const markers = {};
 PLACES.forEach(p => {
-  const big = p.type === "stay" || p.type === "spa";
+  if (p.type === "zone"){
+    const pop = '<div class="pop"><h4>'+esc(p.name)+'</h4>'+
+      '<p class="meta">~'+p.dist.toFixed(1)+' km from hotel</p>'+
+      '<p class="hours">🕒 '+esc(p.hours)+'</p>'+
+      '<p class="note">'+esc(p.note)+'</p>'+linksHTML(p)+'</div>';
+    markers[p.id] = L.circle([p.lat,p.lng], {
+        radius:p.radius, color:HEX.zone, weight:2, dashArray:"6 6", fillColor:HEX.zone, fillOpacity:.18 })
+      .bindPopup(pop, { maxWidth:280 })
+      .bindTooltip(p.name, { permanent:true, direction:"center", className:"zone-label" })
+      .on("click", () => setActive(p.id, false))
+      .addTo(map);
+    markers[p.id].bringToBack();
+    return;
+  }
+  const big = p.type === "stay" || p.type === "spa" || p.type === "landmark";
   const size = big ? 36 : 30;
   const icon = L.divIcon({
     className:"",
@@ -960,10 +1008,7 @@ const list = document.getElementById("list");
 function render(filter){
   list.innerHTML = "";
   AREA_ORDER.forEach(area => {
-    const items = PLACES.filter(p => p.area === area).filter(p =>
-      filter === "all" ? true :
-      filter === "base" ? (p.type === "stay" || p.type === "spa") :
-      filter === "ig" ? !!p.ig : p.type === filter);
+    const items = PLACES.filter(p => p.area === area).filter(p => matches(p, filter));
     if (!items.length) return;
     const g = document.createElement("div");
     g.className = "group"; g.textContent = area;
@@ -984,9 +1029,8 @@ function render(filter){
   });
   // show/hide markers
   PLACES.forEach(p => {
-    const show = filter === "all" ? true :
-      filter === "base" ? (p.type === "stay" || p.type === "spa") :
-      filter === "ig" ? !!p.ig : (p.type === filter || p.type === "stay");
+    // hotel, KSL and the shaded areas stay on the map as reference points
+    const show = matches(p, filter) || p.type === "stay" || p.type === "landmark" || p.type === "zone";
     if (show) markers[p.id].addTo(map); else markers[p.id].remove();
   });
 }
@@ -995,7 +1039,8 @@ function setActive(id, fly){
   document.querySelectorAll(".card").forEach(c => c.classList.toggle("active", c.dataset.id === id));
   const p = PLACES.find(x => x.id === id);
   if (fly){
-    map.flyTo([p.lat,p.lng], 15, { duration:.6 });
+    if (p.type === "zone") map.flyToBounds(markers[id].getBounds(), { padding:[40,40], duration:.6 });
+    else map.flyTo([p.lat,p.lng], 15, { duration:.6 });
     markers[id].openPopup();
     if (window.matchMedia("(max-width:820px)").matches) window.scrollTo({ top:0, behavior:"smooth" });
   } else {
