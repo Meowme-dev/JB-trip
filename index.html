@@ -670,7 +670,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <style>
   :root{
     --bg:#f7f4ef; --panel:#ffffff; --ink:#1f1d1a; --muted:#6f6a62; --line:#e7e1d8;
-    --cafe:#c2672f; --dinner:#7a3e9d; --spa:#2f8a7a; --stay:#2b5fb4; --landmark:#d14b6b; --zone:#d99a00;
+    --cafe:#c2672f; --dinner:#7a3e9d; --spa:#2f8a7a; --stay:#2b5fb4; --landmark:#d14b6b; --zone:#d99a00; --activity:#1f7a4d;
     --radius:14px;
   }
   *{box-sizing:border-box}
@@ -686,6 +686,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .timeline .d{flex:0 0 74px;font-weight:600;font-variant-numeric:tabular-nums}
   .timeline .t{color:var(--muted)}
   .timeline .t b{color:var(--ink);font-weight:600}
+  .timeline a{color:var(--ink);text-decoration:underline;text-decoration-color:#cfc6b8;text-underline-offset:2px}
+  .timeline a:hover{text-decoration-color:var(--ink)}
   .filters{display:flex;gap:6px;flex-wrap:wrap;padding:12px 22px;border-bottom:1px solid var(--line)}
   .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:6px;font-family:inherit}
   .chip .dot{width:8px;height:8px;border-radius:50%}
@@ -722,6 +724,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .num svg{width:15px;height:15px;color:#fff}
   .zone-label{background:rgba(255,255,255,.92);border:1px solid #f0d48a;color:#6b4c00;font-weight:700;font-size:12px;border-radius:8px;padding:3px 8px;box-shadow:none}
   .zone-label::before{display:none}
+  .pin-label{background:#1f7a4d;border:0;color:#fff;font-weight:700;font-size:12px;border-radius:8px;padding:3px 8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .pin-label::before{border-right-color:#1f7a4d}
   .leaflet-popup-content-wrapper{border-radius:12px}
   .leaflet-popup-content{margin:12px 14px;font-family:inherit}
   .pop h4{margin:0 0 3px;font-size:15px}
@@ -747,10 +751,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1>JB Café Trip<br>22–26 Dec 2026</h1>
       <ul class="timeline">
         <li><span class="d">Tue 22</span><span class="t">Leave SG ~<b>7pm</b>, check in at Holiday Inn JB City Centre</span></li>
-        <li><span class="d">Wed 23</span><span class="t">Free day for cafés</span></li>
-        <li><span class="d">Thu 24</span><span class="t"><b>3pm</b> spa at TangRetreat Reserve, Taman Pelangi</span></li>
-        <li><span class="d">Fri 25</span><span class="t">Christmas Day: check opening hours</span></li>
-        <li><span class="d">Sat 26</span><span class="t">Head home</span></li>
+        <li><span class="d">Wed 23</span><span class="t">WFH at the hotel · <b>Night:</b> dinner &amp; shopping at <a href="#" data-go="midvalley">Mid Valley Southkey</a></span></li>
+        <li><span class="d">Thu 24</span><span class="t">Half-day WFH at the hotel · <b>3pm</b> spa at <a href="#" data-go="spa">TangRetreat Reserve</a></span></li>
+        <li><span class="d">Fri 25</span><span class="t">Breakfast/lunch in <a href="#" data-go="mountaustin">Mount Austin</a> · <b>2:30pm</b> <a href="#" data-go="lostinjb">LOST in JB</a> escape room · <b>Dinner:</b> <a href="#" data-go="daitao">Dai Tao Lala Pot</a></span></li>
+        <li><span class="d">Sat 26</span><span class="t"><b>Lunch:</b> <a href="#" data-go="keijometo">Keijometo</a>, then head back to SG</span></li>
       </ul>
     </header>
     <div class="filters" role="toolbar" aria-label="Filter places">
@@ -774,6 +778,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <span><i style="background:var(--cafe)"></i>Café</span>
       <span><i style="background:var(--dinner)"></i>Dinner spot</span>
       <span><i style="background:var(--landmark)"></i>Mall (KSL, Mid Valley)</span>
+      <span><i style="background:var(--activity)"></i>Activity</span>
       <span><i style="background:rgba(217,154,0,.35);border:2px dashed var(--zone);box-sizing:border-box"></i>Highlighted area</span>
     </div>
   </main>
@@ -806,7 +811,7 @@ const PLACES = [
     address:"1, Persiaran Southkey 1, Southkey",
     hours:"Daily 10am–10pm", note:"Large modern mall. Nasi Lemak Shop is on the lower ground floor, and B&B Bakery is a short drive away." },
   { id:"mountaustin", name:"Mount Austin", type:"zone", area:"Landmarks & areas",
-    lat:1.546948, lng:103.7781335, radius:1200, pid:"ChIJEQ_Hbyps2jERT6_oEHYJ5-M",
+    lat:1.5535, lng:103.7781335, radius:1500, labelPos:"right", pid:"ChIJEQ_Hbyps2jERT6_oEHYJ5-M",
     address:"Taman Mount Austin, 81100 Johor Bahru",
     hours:"Neighbourhood · shading is approximate", note:"Area to explore for cafés and food, north of the city centre." },
   { id:"ecopalladium", name:"Eco Palladium", type:"zone", area:"Landmarks & areas",
@@ -852,6 +857,16 @@ const PLACES = [
     hours:"Daily 11am–9pm", note:"Desserts, fruit gelato and milk tea. Matcha ice cream is weekends only.",
     ig:"https://www.instagram.com/grandmatea.malaysia/" },
 
+  { id:"daitao", name:"Dai Tao Lala Pot", type:"dinner", area:"Mount Austin",
+    lat:1.5633481, lng:103.7783193, pid:"ChIJ82-e68hv2jERtvPig_2FuDg",
+    address:"No.49, Jalan Austin Height 8/5, Taman Mount Austin",
+    hours:"Daily 5pm–3am", note:"Lala (clam) hot pot with free-flow cooking wine for the soup. Seating is mostly outdoors on backless stools. Try the handmade prawn wontons." },
+
+  { id:"lostinjb", name:"LOST in JB (Eco Palladium)", type:"activity", area:"Eco Palladium", label:true,
+    lat:1.5879296, lng:103.7579467, pid:"ChIJeetgohdv2jERik_pcZ3cVKk",
+    address:"01-33, Blk A, Pusat Perdagangan Ekoflora, Jln Ekoflora 7/3",
+    hours:"Mon–Thu 12pm–9pm · Fri–Sun 12pm–10:30pm", note:"Escape rooms with live actors, including horror and non-horror themes. Book online, especially for weekends." },
+
   { id:"chilloasis", name:"Chill Oasis", type:"dinner", area:"West JB",
     lat:1.4568362, lng:103.64498, pid:"ChIJxzm7OAcN2jER-CSVtwhRFnU",
     address:"Y4, Jalan Hijauan 1, Horizon Hills",
@@ -863,15 +878,16 @@ const PLACES = [
     ig:"https://www.instagram.com/share/_62y1kJ0d" }
 ];
 
-const AREA_ORDER = ["City Centre","Landmarks & areas","Taman Pelangi","Taman Melodies","Southkey","Taman Molek","West JB"];
-const COLORS = { cafe:"var(--cafe)", dinner:"var(--dinner)", spa:"var(--spa)", stay:"var(--stay)", landmark:"var(--landmark)", zone:"var(--zone)" };
-const HEX = { cafe:"#c2672f", dinner:"#7a3e9d", spa:"#2f8a7a", stay:"#2b5fb4", landmark:"#d14b6b", zone:"#d99a00" };
+const AREA_ORDER = ["City Centre","Landmarks & areas","Taman Pelangi","Taman Melodies","Southkey","Taman Molek","Mount Austin","Eco Palladium","West JB"];
+const COLORS = { cafe:"var(--cafe)", dinner:"var(--dinner)", spa:"var(--spa)", stay:"var(--stay)", landmark:"var(--landmark)", zone:"var(--zone)", activity:"var(--activity)" };
+const HEX = { cafe:"#c2672f", dinner:"#7a3e9d", spa:"#2f8a7a", stay:"#2b5fb4", landmark:"#d14b6b", zone:"#d99a00", activity:"#1f7a4d" };
+const ICON_KEY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3M14 9l2 2"/></svg>';
 const ICON_BAG  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
 const ICON_ZONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 3"><circle cx="12" cy="12" r="8"/></svg>';
 function matches(p, filter){
   if (filter === "all") return true;
   if (filter === "base") return p.type === "stay" || p.type === "spa";
-  if (filter === "areas") return p.type === "landmark" || p.type === "zone";
+  if (filter === "areas") return p.type === "landmark" || p.type === "zone" || p.type === "activity";
   if (filter === "ig") return !!p.ig;
   return p.type === filter;
 }
@@ -909,7 +925,8 @@ function linksHTML(p){
 let n = 0;
 AREA_ORDER.forEach(area => PLACES.filter(p => p.area === area).forEach(p => {
   p.num = (p.type === "stay") ? "H" : (p.type === "spa") ? "S" :
-          (p.type === "landmark") ? ICON_BAG : (p.type === "zone") ? ICON_ZONE : String(++n);
+          (p.type === "landmark") ? ICON_BAG : (p.type === "zone") ? ICON_ZONE :
+          (p.type === "activity") ? ICON_KEY : String(++n);
   p.dist = p.id === "hotel" ? 0 : km(HOTEL, p);
 }));
 
@@ -974,13 +991,17 @@ PLACES.forEach(p => {
     markers[p.id] = L.circle([p.lat,p.lng], {
         radius:p.radius, color:HEX.zone, weight:2, dashArray:"6 6", fillColor:HEX.zone, fillOpacity:.18 })
       .bindPopup(pop, { maxWidth:280 })
-      .bindTooltip(p.name, { permanent:true, direction:"center", className:"zone-label" })
       .on("click", () => setActive(p.id, false))
       .addTo(map);
     markers[p.id].bringToBack();
+    // area name sits on the top edge of the circle so it doesn't cover pins inside
+    const dLat = p.radius/111320, dLng = p.radius/(111320*Math.cos(p.lat*Math.PI/180));
+    const pos = p.labelPos === "right" ? [p.lat, p.lng + dLng] : [p.lat + dLat, p.lng];
+    L.tooltip({ permanent:true, direction: p.labelPos === "right" ? "right" : "top", className:"zone-label", interactive:false })
+      .setLatLng(pos).setContent(p.name).addTo(map);
     return;
   }
-  const big = p.type === "stay" || p.type === "spa" || p.type === "landmark";
+  const big = p.type === "stay" || p.type === "spa" || p.type === "landmark" || p.type === "activity";
   const size = big ? 36 : 30;
   const icon = L.divIcon({
     className:"",
@@ -996,6 +1017,7 @@ PLACES.forEach(p => {
     .bindPopup(pop, { maxWidth:280 })
     .on("click", () => setActive(p.id, false))
     .addTo(map);
+  if (p.label) markers[p.id].bindTooltip(p.name, { permanent:true, direction:"right", offset:[14,-20], className:"pin-label" });
 });
 
 const allBounds = L.latLngBounds(PLACES.map(p => [p.lat,p.lng]));
@@ -1030,7 +1052,7 @@ function render(filter){
   // show/hide markers
   PLACES.forEach(p => {
     // hotel, KSL and the shaded areas stay on the map as reference points
-    const show = matches(p, filter) || p.type === "stay" || p.type === "landmark" || p.type === "zone";
+    const show = matches(p, filter) || p.type === "stay" || p.type === "landmark" || p.type === "zone" || p.type === "activity";
     if (show) markers[p.id].addTo(map); else markers[p.id].remove();
   });
 }
@@ -1055,6 +1077,17 @@ document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () =
 }));
 
 render("all");
+
+// timeline links jump to the place on the map
+document.querySelectorAll(".timeline a[data-go]").forEach(a => a.addEventListener("click", e => {
+  e.preventDefault();
+  const id = a.dataset.go;
+  document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === "all" ? "true" : "false"));
+  render("all");
+  setActive(id, true);
+  const card = list.querySelector('[data-id="'+id+'"]');
+  if (card) card.scrollIntoView({ block:"nearest", behavior:"smooth" });
+}));
 </script>
 </body>
 </html>
