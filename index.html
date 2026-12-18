@@ -751,16 +751,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1>JB Café Trip<br>22–26 Dec 2026</h1>
       <ul class="timeline">
         <li><span class="d">Tue 22</span><span class="t">Leave SG ~<b>7pm</b>, check in at Holiday Inn JB City Centre</span></li>
-        <li><span class="d">Wed 23</span><span class="t">WFH at the hotel · <b>Night:</b> dinner &amp; shopping at <a href="#" data-go="midvalley">Mid Valley Southkey</a></span></li>
-        <li><span class="d">Thu 24</span><span class="t">Half-day WFH at the hotel · <b>3pm</b> spa at <a href="#" data-go="spa">TangRetreat Reserve</a></span></li>
-        <li><span class="d">Fri 25</span><span class="t">Breakfast/lunch in <a href="#" data-go="mountaustin">Mount Austin</a> · <b>2:30pm</b> <a href="#" data-go="lostinjb">LOST in JB</a> escape room · <b>Dinner:</b> <a href="#" data-go="daitao">Dai Tao Lala Pot</a></span></li>
+        <li><span class="d">Wed 23</span><span class="t">WFH at the hotel · <b>Night:</b> dinner &amp; shopping at <a href="#" data-go="sks">SKS City Mall JBCC</a> or <a href="#" data-go="midvalley">Mid Valley Southkey</a></span></li>
+        <li><span class="d">Thu 24</span><span class="t">Half-day WFH at the hotel · <b>12:30pm</b> lunch at <a href="#" data-go="sushishin">Sushi Shin</a> · <b>4pm</b> spa at <a href="#" data-go="spa">TangRetreat Reserve</a></span></li>
+        <li><span class="d">Fri 25</span><span class="t">Breakfast/lunch in <a href="#" data-go="mountaustin">Mount Austin</a> (<a href="#" data-go="slowday">Slow Day Cafe</a> opens 12pm) · <b>2:30pm</b> <a href="#" data-go="lostinjb">LOST in JB</a> escape room · <b>Dinner:</b> <a href="#" data-go="daitao">Dai Tao Lala Pot</a></span></li>
         <li><span class="d">Sat 26</span><span class="t"><b>Lunch:</b> <a href="#" data-go="keijometo">Keijometo</a>, then head back to SG</span></li>
       </ul>
     </header>
     <div class="filters" role="toolbar" aria-label="Filter places">
       <button class="chip" data-f="all" aria-pressed="true">All</button>
       <button class="chip" data-f="cafe" aria-pressed="false"><span class="dot" style="background:var(--cafe)"></span>Cafés</button>
-      <button class="chip" data-f="dinner" aria-pressed="false"><span class="dot" style="background:var(--dinner)"></span>Dinner</button>
+      <button class="chip" data-f="dinner" aria-pressed="false"><span class="dot" style="background:var(--dinner)"></span>Restaurants</button>
       <button class="chip" data-f="base" aria-pressed="false"><span class="dot" style="background:var(--spa)"></span>Hotel &amp; spa</button>
       <button class="chip" data-f="areas" aria-pressed="false"><span class="dot" style="background:var(--zone)"></span>Malls &amp; areas</button>
       <button class="chip" data-f="ig" aria-pressed="false">Has Instagram</button>
@@ -776,8 +776,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <span><i style="background:var(--stay)"></i>Hotel</span>
       <span><i style="background:var(--spa)"></i>Spa</span>
       <span><i style="background:var(--cafe)"></i>Café</span>
-      <span><i style="background:var(--dinner)"></i>Dinner spot</span>
-      <span><i style="background:var(--landmark)"></i>Mall (KSL, Mid Valley)</span>
+      <span><i style="background:var(--dinner)"></i>Restaurant</span>
+      <span><i style="background:var(--landmark)"></i>Mall</span>
       <span><i style="background:var(--activity)"></i>Activity</span>
       <span><i style="background:rgba(217,154,0,.35);border:2px dashed var(--zone);box-sizing:border-box"></i>Highlighted area</span>
     </div>
@@ -799,7 +799,7 @@ const PLACES = [
   { id:"spa", name:"TangRetreat Reserve", type:"spa", area:"Taman Pelangi",
     lat:1.4835398, lng:103.772868, pid:"ChIJk8LoRBJt2jERrieAi4Dp1WQ",
     address:"08, Block A, Pusat Komersial Pelangi, Jln Sri Pelangi 4",
-    hours:"Daily 10am–10pm · Booked Thu 24 Dec, 3pm",
+    hours:"Daily 10am–10pm · Booked Thu 24 Dec, 4pm",
     note:"The sister outlet nearby is called TangRetreat Wellness, so make sure you go to the Reserve." },
 
   { id:"ksl", name:"KSL City Mall", type:"landmark", area:"Landmarks & areas",
@@ -810,6 +810,10 @@ const PLACES = [
     lat:1.5013338, lng:103.7774187, pid:"ChIJtc_vgOFs2jERtTpxahI--kw",
     address:"1, Persiaran Southkey 1, Southkey",
     hours:"Daily 10am–10pm", note:"Large modern mall. Nasi Lemak Shop is on the lower ground floor, and B&B Bakery is a short drive away." },
+  { id:"sks", name:"SKS City Mall JBCC", type:"landmark", area:"Landmarks & areas",
+    lat:1.4711561, lng:103.7642351, pid:"ChIJ94kKTAAT2jERwFrYKbVpSkk",
+    address:"Jalan Storey, Bukit Senyum",
+    hours:"Daily 10am–10pm", note:"Newer, smaller mall with lots of eateries, a Village Grocer, Watsons and a pharmacy. Usually quiet. About 1 km from the hotel." },
   { id:"mountaustin", name:"Mount Austin", type:"zone", area:"Landmarks & areas",
     lat:1.5535, lng:103.7781335, radius:1500, labelPos:"right", pid:"ChIJEQ_Hbyps2jERT6_oEHYJ5-M",
     address:"Taman Mount Austin, 81100 Johor Bahru",
@@ -857,15 +861,28 @@ const PLACES = [
     hours:"Daily 11am–9pm", note:"Desserts, fruit gelato and milk tea. Matcha ice cream is weekends only.",
     ig:"https://www.instagram.com/grandmatea.malaysia/" },
 
+  { id:"slowday", name:"Slow Day Cafe", type:"cafe", area:"Mount Austin",
+    lat:1.5650339, lng:103.7749504, pid:"ChIJ7YBNeDJv2jERmgYb39W4PRw",
+    address:"No. 2-01 (1st floor), Jalan Austin Heights 7/8, Taman Mount Austin",
+    hours:"Mon–Thu 12pm–6:30pm · Fri–Sun 12pm–10pm", note:"Matcha café. Reviewers rave about the Matcha Nama cake and the yuzu matcha. Opens at noon, so it's lunch rather than breakfast." },
+  { id:"banghistory", name:"Banghistory Escape & Smash Centre", type:"activity", area:"Mount Austin", label:true, short:"Banghistory",
+    lat:1.5656723, lng:103.7769546, pid:"ChIJEUU-uuFv2jERzC-c6aqgNug",
+    address:"16, Jalan Austin Heights 8/6, Taman Mount Austin",
+    hours:"Mon–Fri 1pm–11pm · Sat–Sun 12pm–12am", note:"Escape rooms, many of them horror-themed, with actors. A few minutes' walk from Dai Tao Lala Pot." },
   { id:"daitao", name:"Dai Tao Lala Pot", type:"dinner", area:"Mount Austin",
     lat:1.5633481, lng:103.7783193, pid:"ChIJ82-e68hv2jERtvPig_2FuDg",
     address:"No.49, Jalan Austin Height 8/5, Taman Mount Austin",
     hours:"Daily 5pm–3am", note:"Lala (clam) hot pot with free-flow cooking wine for the soup. Seating is mostly outdoors on backless stools. Try the handmade prawn wontons." },
 
-  { id:"lostinjb", name:"LOST in JB (Eco Palladium)", type:"activity", area:"Eco Palladium", label:true,
+  { id:"lostinjb", name:"LOST in JB (Eco Palladium)", type:"activity", area:"Eco Palladium", label:true, short:"LOST in JB",
     lat:1.5879296, lng:103.7579467, pid:"ChIJeetgohdv2jERik_pcZ3cVKk",
     address:"01-33, Blk A, Pusat Perdagangan Ekoflora, Jln Ekoflora 7/3",
     hours:"Mon–Thu 12pm–9pm · Fri–Sun 12pm–10:30pm", note:"Escape rooms with live actors, including horror and non-horror themes. Book online, especially for weekends." },
+
+  { id:"sushishin", name:"Sushi Shin JB", type:"dinner", area:"Taman Sri Tebrau",
+    lat:1.4858517, lng:103.7666561, pid:"ChIJX0TiOH9t2jERc787U2mFbZo",
+    address:"55, Jalan Keris 1, Taman Sri Tebrau",
+    hours:"Tue–Sun 12pm–3pm, 6pm–10pm · Closed Mon", note:"Omakase sushi counter with a discreet street entrance. Lunch on Thu 24 at 12:30pm. Book ahead. About 0.7 km from the spa." },
 
   { id:"chilloasis", name:"Chill Oasis", type:"dinner", area:"West JB",
     lat:1.4568362, lng:103.64498, pid:"ChIJxzm7OAcN2jER-CSVtwhRFnU",
@@ -878,7 +895,7 @@ const PLACES = [
     ig:"https://www.instagram.com/share/_62y1kJ0d" }
 ];
 
-const AREA_ORDER = ["City Centre","Landmarks & areas","Taman Pelangi","Taman Melodies","Southkey","Taman Molek","Mount Austin","Eco Palladium","West JB"];
+const AREA_ORDER = ["City Centre","Landmarks & areas","Taman Pelangi","Taman Melodies","Taman Sri Tebrau","Southkey","Taman Molek","Mount Austin","Eco Palladium","West JB"];
 const COLORS = { cafe:"var(--cafe)", dinner:"var(--dinner)", spa:"var(--spa)", stay:"var(--stay)", landmark:"var(--landmark)", zone:"var(--zone)", activity:"var(--activity)" };
 const HEX = { cafe:"#c2672f", dinner:"#7a3e9d", spa:"#2f8a7a", stay:"#2b5fb4", landmark:"#d14b6b", zone:"#d99a00", activity:"#1f7a4d" };
 const ICON_KEY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3M14 9l2 2"/></svg>';
@@ -1017,7 +1034,7 @@ PLACES.forEach(p => {
     .bindPopup(pop, { maxWidth:280 })
     .on("click", () => setActive(p.id, false))
     .addTo(map);
-  if (p.label) markers[p.id].bindTooltip(p.name, { permanent:true, direction:"right", offset:[14,-20], className:"pin-label" });
+  if (p.label) markers[p.id].bindTooltip(p.short || p.name, { permanent:true, direction:"right", offset:[14,-20], className:"pin-label" });
 });
 
 const allBounds = L.latLngBounds(PLACES.map(p => [p.lat,p.lng]));
